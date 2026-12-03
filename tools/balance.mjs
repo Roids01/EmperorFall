@@ -66,8 +66,23 @@ for(const diff of DIFFS) for(const strat of STRATS){
     lossKeepBy:Object.fromEntries(Object.entries(lost.reduce((m,r)=>{ const k=(r.keepBy||[]).at(-1)||{}; for(const t in k) m[t]=(m[t]||0)+k[t]; return m; },{})).sort((x,y)=>y[1]-x[1])),
     avgBuilt:Object.fromEntries(Object.entries(built).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,+v.toFixed(1)]))});
 }
+// Boss-night diagnostics, pooled over non-random games (rows from games without these fields are skipped):
+// homeByDay[d] = {home, lost, pLose}: nights on day d whose raid hit home, how many of those ended the game, and the rate.
+// rally: Warlord/captain rally procs and enemies buffed on boss nights, and keep damage from rallied enemies on the losing night.
+// warlordAtLoss: where the Warlord was when the keep fell ('none' = not a boss night).
+const nr=rows.filter(r=>!r.error&&r.strat!=='random'&&r.raids);
+const homeByDay={}, rally={bossNights:0,procs:0,rallied:0,keepDmgRalliedOnLoss:0,keepDmgOnLoss:0}, warlordAtLoss={};
+for(const r of nr){ const lostGame=!r.won;
+  r.nightDays.forEach((d,i)=>{ const last=i===r.nightDays.length-1, dg=r.diag[i]||{};
+    if(r.raids[i]==='home'){ const h=homeByDay[d]||(homeByDay[d]={home:0,lost:0}); h.home++; if(lostGame&&last) h.lost++; }
+    if(d%5===0){ rally.bossNights++; rally.procs+=dg.rallyProcs||0; rally.rallied+=dg.rallied||0; }
+    if(lostGame&&last){ rally.keepDmgRalliedOnLoss+=dg.keepRallied||0; rally.keepDmgOnLoss+=Object.values(r.keepBy[i]||{}).reduce((a,b)=>a+b,0); } });
+  if(lostGame) warlordAtLoss[r.warlordAtLoss||'unknown']=(warlordAtLoss[r.warlordAtLoss||'unknown']||0)+1; }
+for(const d in homeByDay){ const h=homeByDay[d]; h.pLose=+(h.lost/h.home).toFixed(3); }
+const diag={games:nr.length,homeByDay,rally,warlordAtLoss};
 console.table(summary.map(({avgBuilt,lossDays,lossKeepBy,...s})=>s));
 for(const s of summary) if(Object.keys(s.lossKeepBy).length) console.log(s.diff,s.strat,'loss nights',JSON.stringify(s.lossDays),'keep dmg by',JSON.stringify(s.lossKeepBy));
+if(nr.length){ console.log('P(lose | home raid) by day:',Object.entries(homeByDay).map(([d,h])=>`d${d} ${h.lost}/${h.home}`).join('  ')); console.log('rally:',JSON.stringify(rally),' warlord at loss:',JSON.stringify(warlordAtLoss)); }
 const uniqErr=[...new Set([...rows.filter(r=>r.error).map(r=>r.error),...errors])];
 if(uniqErr.length) console.log('errors:',uniqErr.slice(0,8));
-if(OUT){ fs.writeFileSync(OUT,JSON.stringify({ran:new Date().toISOString(),games:GAMES,summary,errors:uniqErr,rows},null,1)); console.log('wrote',OUT); }
+if(OUT){ fs.writeFileSync(OUT,JSON.stringify({ran:new Date().toISOString(),games:GAMES,summary,diag,errors:uniqErr,rows},null,1)); console.log('wrote',OUT); }

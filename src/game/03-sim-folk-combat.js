@@ -343,7 +343,7 @@ function enemyStats(type){
     default: return {hp:Math.ceil(h*DIFF[S.diff].hp),spd:s,dmg:1,pay:1};
   }
 }
-function startNight(){ KEEP_BY={}; S.fever=0; S.feverM=0; S.streak=0;
+function startNight(){ KEEP_BY={}; NIGHT_DIAG={rallyProcs:0,rallied:0,keepRallied:0}; S.fever=0; S.feverM=0; S.streak=0;
   if(S.phase==='day'&&!S.modal&&!S.over&&hasTier('merchant',3)&&S.cur==='home'){ const n=Math.min(5,Math.floor(S.res.gold/30)); for(let k=0;k<n&&S.res.gold>=3;k++){ S.res.gold-=3; const a=k*1.57+.4; S.units.push({home:idx(C,C),slot:20+k,x:C+Math.cos(a)*.9,y:C+Math.sin(a)*.9,hp:unitMax(),max:unitMax(),atk:0,dir:0,target:null,age:0,hit:0,swing:0,moving:false,kind:'soldier',temp:true}); } if(n) say(`<b>${n} sellswords</b> take their pay and man the keep tonight.`); }
   if(S.phase!=='day'||S.over||S.modal) return;
   closeRealm(); closeWorld();
@@ -657,6 +657,8 @@ function boom(e,x,y,hit){
 }
 // Telemetry: keep damage by attacker type for the current night (read by tools/bot.js; reset at night start).
 var KEEP_BY={};
+// Telemetry: Warlord/captain rally procs, enemies buffed, and keep damage dealt by rallied enemies this night.
+var NIGHT_DIAG={rallyProcs:0,rallied:0,keepRallied:0};
 function keepHit(d,fromX,fromY,src){
   S.keep-=d; const k=src||'other'; KEEP_BY[k]=(KEEP_BY[k]||0)+d;
   puff((fromX+C)/2,(fromY+C)/2,COL.stone,12); embers((fromX+C)/2,(fromY+C)/2,16); floatText(C,C,'−'+d,CSS.foe);
@@ -711,7 +713,7 @@ function moveEnemy(e,dt){
   const n=(e.plan&&e.plan.pd?planStep(e):null)||nextStep(e.cx,e.cy); if(!n) return;
   e.dir=Math.atan2(n[1]-e.cy,n[0]-e.cx);
   const b=G(n[0],n[1]).b;
-  if(b&&b.type==='keep'){ e.gone=true; keepHit(e.type==='sapper'?4:e.dmg,e.cx,e.cy,e.type); if(e.type==='sapper') boom(e,n[0],n[1],false); return; }
+  if(b&&b.type==='keep'){ e.gone=true; const kd=e.type==='sapper'?4:e.dmg; if(e.rallyT>0) NIGHT_DIAG.keepRallied+=kd; keepHit(kd,e.cx,e.cy,e.type); if(e.type==='sapper') boom(e,n[0],n[1],false); return; }
   if(b&&b.type!=='trap'&&b.type!=='road'&&e.type==='sapper'){ boom(e,n[0],n[1],true); return; }
   if(b&&b.type!=='trap'&&b.type!=='road'){
     e.atk-=dt; e.swing=Math.max(0,1-e.atk);

@@ -31,7 +31,7 @@ function setPlan(e,mode){ const say2=t=>floatText(e.x,e.y,t,'#FFB27A');
   if(mode==='breach'){ const c=e.cand; if(!c){ e.plan=null; return; } e.plan={mode,tx:c[0],ty:c[1],pd:pathField(c[0],c[1])}; say2(T('Break that wall!')); return; }
   if(mode==='flank'){ let best=null,bv=1e9; for(let a=0;a<12;a++){ const ang=a/12*6.283, x=Math.round(C+Math.cos(ang)*3.5), y=Math.round(C+Math.sin(ang)*3.5); if(!inb(x,y)||!G(x,y).land||G(x,y).b) continue; const v=towerCover(x,y)*3+Math.hypot(x-e.cx,y-e.cy)*.4; if(v<bv){ bv=v; best=[x,y]; } }
     e.flanked=true; if(!best){ e.plan=null; return; } e.plan={mode,tx:best[0],ty:best[1],pd:pathField(best[0],best[1])}; say2(T('Around the side!')); return; }
-  if(mode==='rally'){ let n=0; for(const o of S.enemies) if(!o.gone&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<2.4){ o.rallyT=6; n++; } e.rallyT=6; e.rallyCd=e.age+12; e.plan={mode:'rally',until:e.age+1.2}; say2(T('With me!')); sfx('horn'); return; } }
+  if(mode==='rally'){ let n=0; for(const o of S.enemies) if(!o.gone&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<2.4){ o.rallyT=6; n++; } NIGHT_DIAG.rallyProcs++; NIGHT_DIAG.rallied+=n; e.rallyT=6; e.rallyCd=e.age+12; e.plan={mode:'rally',until:e.age+1.2}; say2(T('With me!')); sfx('horn'); return; } }
 function planStep(e){ const p=e.plan; if(p.mode==='rally'){ if(e.age>p.until) e.plan=null; return null; }
   if(p.mode==='breach'&&!G(p.tx,p.ty).b){ e.plan=null; return null; }
   const here=p.pd[idx(e.cx,e.cy)]; if(here<=0||(p.mode!=='breach'&&here<=1&&e.cx===p.tx&&e.cy===p.ty)){ if(p.mode!=='retreat'||e.hp>=e.max*.75) e.plan=null; return null; }
