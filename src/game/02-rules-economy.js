@@ -58,7 +58,7 @@ function pickSpawns(){
 }
 const isSpawn=(x,y)=>S.spawns.some(p=>p[0]===x&&p[1]===y);
 function planWave(){
-  const d=S.day, n=Math.max(2,Math.round((d<=10?3+2*(d-1):21+1.7*(d-10))*DIFF[S.diff].wave*(S.blood?1.5:1)*raidMult(S.raid||'home')));
+  const d=S.day, n=Math.max(2,Math.round((d<=10?3+2*(d-1):21+1.7*(d-10))*DIFF[S.diff].wave*(S.blood?1.5:1)*raidMult(S.raid||'home')*(d>=10&&d%5===0?.85:1)));
   const run=d>=3?Math.floor(n*.25):0, bru=d>=6?Math.floor(n*.15)+(d>=10?1:0):0, arc=d>=4?Math.max(1,Math.floor(n*.18)):0;
   const q=[]; for(let i=0;i<Math.max(1,n-run-bru-arc);i++)q.push('raider'); for(let i=0;i<run;i++)q.push('runner'); for(let i=0;i<bru;i++)q.push('brute'); for(let i=0;i<arc;i++)q.push('archer');
   if(d>=8) for(let i=0;i<1+Math.floor((d-8)/4);i++) q.push('ram');

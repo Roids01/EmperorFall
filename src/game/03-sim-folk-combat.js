@@ -328,13 +328,13 @@ function weapon(b){
 }
 const trapMax=()=>TRAP_CHARGES+S.mods.trap*3;
 function enemyStats(type){
-  const h=2+Math.floor(S.day*.75), s=Math.min(1.7,.95+S.day*.04);
+  const h=2+Math.floor(S.day*.75), s=Math.min(1.5,.95+S.day*.03);
   switch(type){
     case 'runner': return {hp:Math.max(1,Math.ceil(h*.55*DIFF[S.diff].hp)),spd:s*1.55,dmg:1,pay:1};
     case 'brute': return {hp:Math.ceil(h*2.6*DIFF[S.diff].hp),spd:s*.68,dmg:2,pay:2};
     case 'warlord': return {hp:Math.ceil(h*5.2*DIFF[S.diff].hp),spd:.62,dmg:3,pay:8};
     case 'archer': return {hp:Math.max(1,Math.ceil(h*.75*DIFF[S.diff].hp)),spd:s*.9,dmg:1,pay:2,range:1.9};
-    case 'ram': return {hp:Math.ceil(h*4.5*DIFF[S.diff].hp),spd:s*.42,dmg:3,bdmg:7,pay:5};
+    case 'ram': return {hp:Math.ceil(h*3.0*DIFF[S.diff].hp),spd:s*.42,dmg:3,bdmg:7,pay:5};
     case 'shaman': return {hp:Math.ceil(h*.9*DIFF[S.diff].hp),spd:s*.78,dmg:1,pay:3,heal:2};
     case 'knight': return {hp:Math.ceil(h*2.2*DIFF[S.diff].hp),spd:s*.8,dmg:2,bdmg:3,pay:4};
     case 'wolf': return {hp:Math.max(1,Math.ceil(h*.5*DIFF[S.diff].hp)),spd:s*1.75,dmg:1,bdmg:1,pay:1};
